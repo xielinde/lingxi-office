@@ -34,6 +34,10 @@ OFFICE_LLM_API_KEY=sk-xxxx
 OFFICE_LLM_MODEL=moonshot-v1-32k
 ```
 
+OfficeCLI 二进制（约 33MB）不入库，缺失时会通过
+`scripts/fetch-officecli.ps1` 自动下载到 `bin/`；如需离线部署，把该 exe 放入
+`bin\officecli\officecli.exe` 即可。
+
 ## 目录结构
 
 ```

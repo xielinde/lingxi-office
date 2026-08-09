@@ -19,7 +19,7 @@ PORT = int(_env("OFFICE_PORT", "30143"))
 OFFICE_BIN = Path(
     _env(
         "OFFICE_BIN",
-        str(BASE_DIR.parent / "bin" / "officecli" / "officecli.exe"),
+        str(BASE_DIR / "bin" / "officecli" / "officecli.exe"),
     )
 )
 
@@ -48,4 +48,3 @@ def ensure_dirs() -> None:
 
 
 ensure_dirs()
-
