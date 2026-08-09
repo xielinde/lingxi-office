@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, files, llm, office
+from . import config, files, llm, office, transcribe
 from .generators import run_tool
 from .generators.base import load_prompt
 
@@ -60,9 +60,11 @@ def health():
         ver = office.version()
     except Exception as e:
         ver = f"异常：{e}"
+    capswriter = transcribe.status()
     return {
         "ok": True,
         "officecli": ver,
+        "capswriter": capswriter,
         "llm": {
             "configured": bool(config.LLM_API_KEY),
             "model": config.LLM_MODEL,
@@ -73,9 +75,11 @@ def health():
 
 @app.get("/api/config")
 def api_config():
+    capswriter = transcribe.status()
     return {
         "model": config.LLM_MODEL,
         "base": config.LLM_BASE_URL,
+        "capswriter": capswriter,
         "max_upload_mb": config.MAX_UPLOAD_MB,
         "styles": ["深空蓝", "商务白", "墨绿金", "高级灰", "活力橙", "学术蓝"],
         "tools": ["slides", "doc", "sheet", "meeting", "merge"],
@@ -140,7 +144,11 @@ async def api_upload(file: UploadFile = File(...)):
     if len(data) > config.MAX_UPLOAD_BYTES:
         raise HTTPException(413, f"文件超过 {config.MAX_UPLOAD_MB}MB 上限")
     ext = Path(file.filename or "").suffix.lower()
-    allow = {".txt", ".md", ".csv", ".docx", ".pptx", ".xlsx", ".json", ".m4a", ".mp3", ".wav", ".pdf"}
+    allow = {
+        ".txt", ".md", ".csv", ".docx", ".pptx", ".xlsx", ".json", ".pdf",
+        ".m4a", ".mp3", ".wav", ".aac", ".flac", ".ogg", ".amr", ".wma",
+        ".mp4", ".mov", ".mkv", ".avi",
+    }
     if ext not in allow:
         raise HTTPException(415, f"不支持的文件类型：{ext or '无扩展名'}")
     rec = files.save_upload(file.filename or "upload", data)
@@ -249,6 +257,28 @@ async def api_extract(file: UploadFile = File(...)):
             raise HTTPException(422, str(e)) from e
         return {**rec, "text": text}
     raise HTTPException(415, "仅支持文本或 Office 文档提取内容")
+
+
+@app.post("/api/transcribe")
+async def api_transcribe(file: UploadFile = File(...)):
+    """上传音/视频文件，用 CapsWriter 离线转写为文本。"""
+    data = await file.read()
+    if len(data) > config.MAX_UPLOAD_BYTES:
+        raise HTTPException(413, f"文件超过 {config.MAX_UPLOAD_MB}MB 上限")
+    ext = Path(file.filename or "").suffix.lower()
+    audio_ext = {
+        ".m4a", ".mp3", ".wav", ".aac", ".flac", ".ogg", ".amr", ".wma",
+        ".mp4", ".mov", ".mkv", ".avi",
+    }
+    if ext not in audio_ext:
+        raise HTTPException(415, "请上传音/视频文件（mp3/wav/m4a/flac/ogg/mp4 等）")
+    rec = files.save_upload(file.filename or "audio", data)
+    audio_path = files.resolve_upload(rec["path"])
+    try:
+        text = await asyncio.to_thread(transcribe.transcribe, audio_path)
+    except transcribe.TranscriptionError as e:
+        raise HTTPException(422, str(e)) from e
+    return {**rec, "text": text, "engine": "capswriter"}
 
 
 @app.post("/api/clear")

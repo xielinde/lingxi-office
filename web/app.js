@@ -9,6 +9,7 @@ const state = {
 };
 
 const KIND_LABEL = { slides: "PPT", doc: "Word", sheet: "Excel", meeting: "纪要", merge: "合并" };
+const AUDIO_EXT = [".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".amr", ".wma", ".mp4", ".mov", ".mkv", ".avi"];
 
 async function api(path, options = {}) {
   const resp = await fetch(path, options);
@@ -71,6 +72,13 @@ async function loadConfig() {
     const st = $("statusText");
     st.textContent = health.llm.configured ? `模型：${cfg.model}` : "未配置模型 Key";
     $("statusText").parentElement.querySelector(".status-dot").className = "status-dot " + (health.llm.configured ? "ok" : "err");
+    const hint = $("capswriterHint");
+    if (hint && cfg.capswriter) {
+      hint.textContent = cfg.capswriter.available
+        ? "CapsWriter 离线转写已就绪，音频可直接转写"
+        : "未检测到 CapsWriter，音频转写不可用（仍支持 .txt/.md 文本）";
+      hint.style.color = cfg.capswriter.available ? "var(--success)" : "";
+    }
   } catch (e) {
     $("statusText").textContent = "服务未连接";
     $("statusText").parentElement.querySelector(".status-dot").className = "status-dot err";
@@ -311,7 +319,8 @@ uploadZone.addEventListener("drop", (e) => {
 fileInput.addEventListener("change", () => fileInput.files[0] && handleMeetingFile(fileInput.files[0]));
 
 async function handleMeetingFile(file) {
-  setLoading(true, "正在读取文件…");
+  const isAudio = AUDIO_EXT.includes("." + (file.name.split(".").pop() || "").toLowerCase());
+  setLoading(true, isAudio ? "正在转写音频（首次需加载模型，约 1-3 分钟）…" : "正在读取文件…");
   try {
     const form = new FormData();
     form.append("file", file);
@@ -320,6 +329,11 @@ async function handleMeetingFile(file) {
     if (rec.text) {
       $("meetingTranscript").value = rec.text;
       toast("转写文本已填充");
+    } else if (isAudio) {
+      setLoading(true, "正在转写音频（首次需加载模型，约 1-3 分钟）…");
+      const tr = await api("/api/transcribe", { method: "POST", body: form });
+      $("meetingTranscript").value = tr.text || "";
+      toast("音频转写完成");
     } else {
       $("meetingTranscript").value = "";
       toast("该文件暂不支持自动转写，请粘贴转写文本后继续", true);

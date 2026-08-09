@@ -210,6 +210,7 @@ textarea:focus, input:focus, select:focus {
 .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .upload-zone svg { width: 30px; height: 30px; }
 .upload-zone small { max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-zone small.hint { color: var(--muted); }
 
 /* ===== 产物卡片 ===== */
 .artifact-card {

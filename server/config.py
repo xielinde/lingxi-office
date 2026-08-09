@@ -41,6 +41,16 @@ LLM_API_KEY = _env("OFFICE_LLM_API_KEY", "")
 LLM_MODEL = _env("OFFICE_LLM_MODEL", "laguna-s-2.1-free")
 LLM_TIMEOUT = float(_env("OFFICE_LLM_TIMEOUT", "120"))
 
+# CapsWriter 离线转写（可选；音频转会议纪要依赖它）
+CAPSWRITER_DIR = Path(
+    _env(
+        "OFFICE_CAPSWRITER_DIR",
+        r"D:\创业\语音转文字\CapsWriter离线视频音频转文字_JimmyCat\CapsWriter-Offline-Windows-64bit",
+    )
+)
+CAPSWRITER_PORT = int(_env("OFFICE_CAPSWRITER_PORT", "6016"))
+CAPSWRITER_START_TIMEOUT = int(_env("OFFICE_CAPSWRITER_START_TIMEOUT", "180"))
+
 
 def ensure_dirs() -> None:
     for d in (WORKSPACE_DIR, UPLOAD_DIR, ARTIFACT_DIR, PREVIEW_DIR, TEMPLATE_DIR):

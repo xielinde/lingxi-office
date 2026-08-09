@@ -5,7 +5,7 @@
 - AI 演示文稿（PPT）
 - AI 文档（Word）
 - AI 表格（Excel）
-- AI 会议纪要
+- AI 会议纪要（支持音频离线转写，CapsWriter）
 - 模板库 + 模板合并
 - 文档实时预览（HTML 渲染，无需安装 Office）
 
@@ -38,6 +38,26 @@ OfficeCLI 二进制（约 33MB）不入库，缺失时会通过
 `scripts/fetch-officecli.ps1` 自动下载到 `bin/`；如需离线部署，把该 exe 放入
 `bin\officecli\officecli.exe` 即可。
 
+## 音频转会议纪要（可选）
+
+上传音频到「会议纪要」页会自动调用 CapsWriter 离线转写（中英文，本地运行）。
+需要本机已安装 [CapsWriter-Offline](https://github.com/HaujetZhao/CapsWriter-Offline)，
+默认目录：
+
+```text
+D:\创业\语音转文字\CapsWriter离线视频音频转文字_JimmyCat\CapsWriter-Offline-Windows-64bit
+```
+
+如果 CapsWriter 在其他位置，在 `.env` 中指定：
+
+```dotenv
+OFFICE_CAPSWRITER_DIR=D:\你的目录\CapsWriter-Offline-Windows-64bit
+OFFICE_CAPSWRITER_PORT=6016
+```
+
+首次转写会启动 CapsWriter 服务端并加载模型（约 1~3 分钟），之后常驻复用。
+服务端是否可用可在 `/api/health` 的 `capswriter` 字段查看。
+
 ## 目录结构
 
 ```
@@ -63,6 +83,7 @@ office-suite/
 | POST | `/api/generate/{tool}` | 直接生成 slides/doc/sheet/meeting/merge |
 | POST | `/api/upload` | 上传文件 |
 | POST | `/api/extract` | 上传并提取文档文本 |
+| POST | `/api/transcribe` | 上传音/视频并用 CapsWriter 离线转写 |
 | GET | `/api/files` | 最近产物 |
 | GET | `/api/files/{id}/download` | 下载 |
 | GET | `/api/files/{id}/preview` | HTML 预览 |

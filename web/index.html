@@ -177,10 +177,11 @@
       </header>
       <div class="tool-body">
         <div class="upload-zone" id="meetingUpload">
-          <input type="file" id="meetingFile" accept=".txt,.md,.docx,.pptx,.xlsx,.csv,.json" hidden />
+          <input type="file" id="meetingFile" accept=".txt,.md,.docx,.pptx,.xlsx,.csv,.json,.mp3,.wav,.m4a,.aac,.flac,.ogg,.amr,.wma,.mp4,.mov,.mkv,.avi" hidden />
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-          <span>点击或拖拽上传转写文件</span>
+          <span>点击或拖拽上传转写文件（.txt/.md 或音频自动转写）</span>
           <small id="meetingFileName"></small>
+          <small class="hint" id="capswriterHint"></small>
         </div>
         <label class="field">
           <span class="field-label">转写文本（可编辑）</span>
