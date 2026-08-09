@@ -11,15 +11,24 @@ if (-not (Test-Path "$Root\bin\officecli\officecli.exe")) {
     & "$Root\scripts\fetch-officecli.ps1"
 }
 
-# 1. 准备虚拟环境
-if (-not (Test-Path "$Root\.venv\Scripts\python.exe")) {
-    Write-Host "[灵犀办公] 首次运行，正在创建 Python 虚拟环境..."
-    python -m venv "$Root\.venv"
+# 1. 准备虚拟环境（便携包自带 .venv；若基座 Python 不存在则用系统 Python 重建）
+$Py = "$Root\.venv\Scripts\python.exe"
+$VenvUsable = Test-Path $Py
+if ($VenvUsable) {
+    & $Py -c "import sys" *> $null
+    if ($LASTEXITCODE -ne 0) { $VenvUsable = $false }
+}
+if (-not $VenvUsable) {
+    Write-Host "[灵犀办公] 准备 Python 虚拟环境..."
+    $SysPython = (Get-Command python -ErrorAction SilentlyContinue).Source
+    if (-not $SysPython) {
+        throw "未找到 Python：请先安装 Python 3.10+（或保持便携包在基座路径 C:\Python314 可用的机器上运行）"
+    }
+    & $SysPython -m venv "$Root\.venv" --clear
     if ($LASTEXITCODE -ne 0) { throw "创建虚拟环境失败" }
 }
 
 # 2. 安装依赖（使用国内镜像加速）
-$Py = "$Root\.venv\Scripts\python.exe"
 $PipCheck = & $Py -c "import fastapi, uvicorn, httpx, dotenv; print('ok')" 2>$null
 if ($PipCheck -ne "ok") {
     Write-Host "[灵犀办公] 安装依赖..."
