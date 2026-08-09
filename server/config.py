@@ -42,12 +42,20 @@ LLM_MODEL = _env("OFFICE_LLM_MODEL", "laguna-s-2.1-free")
 LLM_TIMEOUT = float(_env("OFFICE_LLM_TIMEOUT", "120"))
 
 # CapsWriter 离线转写（可选；音频转会议纪要依赖它）
-CAPSWRITER_DIR = Path(
-    _env(
-        "OFFICE_CAPSWRITER_DIR",
-        r"D:\创业\语音转文字\CapsWriter离线视频音频转文字_JimmyCat\CapsWriter-Offline-Windows-64bit",
+def _capswriter_dir() -> Path:
+    env_dir = os.getenv("OFFICE_CAPSWRITER_DIR")
+    if env_dir:
+        return Path(env_dir)
+    # 便携模式：办公套件与 CapsWriter 平级放在 Lingxi 文件夹内时自动识别
+    sibling = BASE_DIR.parent / "CapsWriter-Offline-Windows-64bit"
+    if sibling.is_dir():
+        return sibling
+    return Path(
+        r"D:\创业\语音转文字\CapsWriter离线视频音频转文字_JimmyCat\CapsWriter-Offline-Windows-64bit"
     )
-)
+
+
+CAPSWRITER_DIR = _capswriter_dir()
 CAPSWRITER_PORT = int(_env("OFFICE_CAPSWRITER_PORT", "6016"))
 CAPSWRITER_START_TIMEOUT = int(_env("OFFICE_CAPSWRITER_START_TIMEOUT", "180"))
 
