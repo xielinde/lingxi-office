@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>灵犀办公</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/>
+          <circle cx="12" cy="12" r="3.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">灵犀办公</div>
+        <div class="brand-tag">Office Suite</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 20l1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>
+        <span>对话助手</span>
+      </button>
+      <button class="nav-item" data-view="slides">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>
+        <span>AI 演示</span>
+      </button>
+      <button class="nav-item" data-view="doc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+        <span>AI 文档</span>
+      </button>
+      <button class="nav-item" data-view="sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        <span>AI 表格</span>
+      </button>
+      <button class="nav-item" data-view="meeting">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+        <span>会议纪要</span>
+      </button>
+      <button class="nav-item" data-view="templates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+        <span>模板库</span>
+      </button>
+      <button class="nav-item" data-view="files">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>最近文档</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-dot"></div>
+      <div class="status-text" id="statusText">连接中…</div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <!-- 对话助手 -->
+    <section class="view active" id="view-chat">
+      <header class="view-header">
+        <div>
+          <h1>对话助手</h1>
+          <p>直接说需求，自动生成 PPT / Word / Excel / 会议纪要</p>
+        </div>
+        <button class="icon-btn" id="chatClear" title="清空对话">清</button>
+      </header>
+      <div class="chat-wrap">
+        <div class="messages" id="chatMessages">
+          <div class="msg assistant">
+            <div class="msg-avatar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/><circle cx="12" cy="12" r="3.5"/></svg>
+            </div>
+            <div class="msg-bubble">
+              你好，我是灵犀。可以帮你生成演示文稿、Word 文档、Excel 表格和会议纪要，例如：
+              <br />「帮我做一个新能源汽车行业分析的 8 页 PPT」
+              <br />「把这段转写整理成会议纪要」
+            </div>
+          </div>
+        </div>
+        <div class="composer">
+          <textarea id="chatInput" rows="1" placeholder="输入需求，回车发送，Shift+Enter 换行"></textarea>
+          <button class="btn primary send" id="chatSend" title="发送">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI 演示 -->
+    <section class="view" id="view-slides">
+      <header class="view-header">
+        <div>
+          <h1>AI 演示文稿</h1>
+          <p>一句话生成结构完整、排版专业的 PPT</p>
+        </div>
+      </header>
+      <div class="tool-body">
+        <label class="field">
+          <span class="field-label">主题需求</span>
+          <textarea class="tool-prompt" id="slidesPrompt" placeholder="例如：为一家本地咖啡品牌做 8 页商业计划书，包含市场分析、产品定位、盈利模式、融资计划"></textarea>
+        </label>
+        <div class="tool-options">
+          <label class="field">
+            <span class="field-label">风格</span>
+            <select id="slidesStyle">
+              <option>深空蓝</option>
+              <option>商务白</option>
+              <option>墨绿金</option>
+              <option>高级灰</option>
+              <option>活力橙</option>
+              <option>学术蓝</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">页数（可选）</span>
+            <input type="number" id="slidesPages" min="3" max="30" placeholder="默认智能决定" />
+          </label>
+        </div>
+        <div class="tool-actions">
+          <button class="btn primary" id="slidesGo">开始生成</button>
+        </div>
+        <div class="tool-result" id="slidesResult"></div>
+      </div>
+    </section>
+
+    <!-- AI 文档 -->
+    <section class="view" id="view-doc">
+      <header class="view-header">
+        <div>
+          <h1>AI 文档</h1>
+          <p>报告、方案、通知、总结，自动排版成正式 Word 文档</p>
+        </div>
+      </header>
+      <div class="tool-body">
+        <label class="field">
+          <span class="field-label">文档需求</span>
+          <textarea class="tool-prompt" id="docPrompt" placeholder="例如：写一份 2026 上半年销售复盘报告，包含业绩概况、渠道分析、问题与对策、下半年计划"></textarea>
+        </label>
+        <div class="tool-actions">
+          <button class="btn primary" id="docGo">开始生成</button>
+        </div>
+        <div class="tool-result" id="docResult"></div>
+      </div>
+    </section>
+
+    <!-- AI 表格 -->
+    <section class="view" id="view-sheet">
+      <header class="view-header">
+        <div>
+          <h1>AI 表格</h1>
+          <p>数据整理、预算表、统计看板，带公式与图表</p>
+        </div>
+      </header>
+      <div class="tool-body">
+        <label class="field">
+          <span class="field-label">表格需求</span>
+          <textarea class="tool-prompt" id="sheetPrompt" placeholder="例如：生成一张 2026 年 1-6 月各门店销售明细表，包含销售额、成本、利润，并做一个月度利润柱状图"></textarea>
+        </label>
+        <div class="tool-actions">
+          <button class="btn primary" id="sheetGo">开始生成</button>
+        </div>
+        <div class="tool-result" id="sheetResult"></div>
+      </div>
+    </section>
+
+    <!-- 会议纪要 -->
+    <section class="view" id="view-meeting">
+      <header class="view-header">
+        <div>
+          <h1>AI 会议纪要</h1>
+          <p>上传转写文本（.txt / .md）或直接粘贴，自动整理成可执行纪要</p>
+        </div>
+      </header>
+      <div class="tool-body">
+        <div class="upload-zone" id="meetingUpload">
+          <input type="file" id="meetingFile" accept=".txt,.md,.docx,.pptx,.xlsx,.csv,.json" hidden />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <span>点击或拖拽上传转写文件</span>
+          <small id="meetingFileName"></small>
+        </div>
+        <label class="field">
+          <span class="field-label">转写文本（可编辑）</span>
+          <textarea class="tool-prompt tall" id="meetingTranscript" placeholder="粘贴会议转写文本，或先上传文件自动填充"></textarea>
+        </label>
+        <div class="tool-actions">
+          <button class="btn primary" id="meetingGo">整理成会议纪要</button>
+        </div>
+        <div class="tool-result" id="meetingResult"></div>
+      </div>
+    </section>
+
+    <!-- 模板库 -->
+    <section class="view" id="view-templates">
+      <header class="view-header">
+        <div>
+          <h1>模板库</h1>
+          <p>专业版式 + 一键填数（{{key}} 模板合并）</p>
+        </div>
+      </header>
+      <div class="template-grid" id="templateGrid"></div>
+      <div class="merge-panel" id="mergePanel" hidden>
+        <div class="merge-head">
+          <h3 id="mergeTitle">使用模板</h3>
+          <button class="icon-btn" id="mergeClose">✕</button>
+        </div>
+        <label class="field">
+          <span class="field-label">模板数据（JSON 对象）</span>
+          <textarea class="tool-prompt tall mono" id="mergeData" placeholder='{"client":"张女士","total":"5200"}'></textarea>
+        </label>
+        <div class="tool-actions">
+          <button class="btn primary" id="mergeGo">生成文档</button>
+        </div>
+        <div class="tool-result" id="mergeResult"></div>
+      </div>
+    </section>
+
+    <!-- 最近文档 -->
+    <section class="view" id="view-files">
+      <header class="view-header">
+        <div>
+          <h1>最近文档</h1>
+          <p>本机生成的产物都在这里</p>
+        </div>
+      </header>
+      <div class="file-list" id="fileList"></div>
+    </section>
+  </main>
+
+  <div class="resizer" id="resizer" title="拖拽调整预览宽度"></div>
+  <aside class="preview-panel" id="previewPanel">
+    <header class="preview-head">
+      <div class="preview-title" id="previewTitle">文档预览</div>
+      <div class="preview-actions">
+        <a class="icon-btn" id="previewDownload" title="下载" hidden>↓</a>
+        <a class="icon-btn" id="previewOpen" title="新窗口打开" target="_blank" rel="noopener" hidden>↗</a>
+        <button class="icon-btn" id="previewClose" title="收起">✕</button>
+      </div>
+    </header>
+    <iframe id="previewFrame" title="文档预览"></iframe>
+    <div class="preview-empty" id="previewEmpty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+      <p>生成文档后，点击产物卡片即可在右侧预览</p>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" hidden></div>
+  <div class="loading" id="loading" hidden>
+    <div class="spinner"></div>
+    <div id="loadingText">正在生成…</div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

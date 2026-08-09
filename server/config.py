@@ -1,0 +1,51 @@
+"""灵犀办公全局配置。"""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+
+def _env(name: str, default: str) -> str:
+    return os.getenv(name, default)
+
+
+HOST = _env("OFFICE_HOST", "127.0.0.1")
+PORT = int(_env("OFFICE_PORT", "30143"))
+
+OFFICE_BIN = Path(
+    _env(
+        "OFFICE_BIN",
+        str(BASE_DIR.parent / "bin" / "officecli" / "officecli.exe"),
+    )
+)
+
+WORKSPACE_DIR = Path(_env("OFFICE_WORKSPACE", str(BASE_DIR / "workspace")))
+UPLOAD_DIR = WORKSPACE_DIR / "uploads"
+ARTIFACT_DIR = WORKSPACE_DIR / "artifacts"
+PREVIEW_DIR = WORKSPACE_DIR / "previews"
+INDEX_FILE = WORKSPACE_DIR / "index.json"
+
+TEMPLATE_DIR = Path(_env("OFFICE_TEMPLATES", str(BASE_DIR / "templates")))
+WEB_DIR = Path(_env("OFFICE_WEB", str(BASE_DIR / "web")))
+PROMPT_DIR = Path(_env("OFFICE_PROMPTS", str(BASE_DIR / "server" / "prompts")))
+
+MAX_UPLOAD_MB = int(_env("OFFICE_MAX_UPLOAD_MB", "100"))
+MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+
+LLM_BASE_URL = _env("OFFICE_LLM_BASE_URL", "https://opencode.ai/zen/v1")
+LLM_API_KEY = _env("OFFICE_LLM_API_KEY", "")
+LLM_MODEL = _env("OFFICE_LLM_MODEL", "laguna-s-2.1-free")
+LLM_TIMEOUT = float(_env("OFFICE_LLM_TIMEOUT", "120"))
+
+
+def ensure_dirs() -> None:
+    for d in (WORKSPACE_DIR, UPLOAD_DIR, ARTIFACT_DIR, PREVIEW_DIR, TEMPLATE_DIR):
+        d.mkdir(parents=True, exist_ok=True)
+
+
+ensure_dirs()
+
