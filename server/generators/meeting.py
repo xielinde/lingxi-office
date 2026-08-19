@@ -4,11 +4,17 @@ from pathlib import Path
 from typing import Any
 
 from .. import config, llm, office
-from .base import finalize, load_prompt
+from .base import append_references, finalize, load_prompt
 from .docs import _styles_items
 
 
-def generate(prompt: str = "", transcript: str = "", **_: Any) -> dict:
+def generate(
+    prompt: str = "",
+    transcript: str = "",
+    references: list | None = None,
+    **_: Any,
+) -> dict:
+    prompt = append_references(prompt, references)
     text = (transcript or prompt or "").strip()
     if len(text) < 30:
         raise llm.LLMError("会议转写文本太短，请上传或粘贴完整的转写内容")
@@ -197,4 +203,3 @@ def generate(prompt: str = "", transcript: str = "", **_: Any) -> dict:
         title,
         extra={"actions": len(actions)},
     )
-

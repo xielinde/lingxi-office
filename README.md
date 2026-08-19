@@ -8,6 +8,7 @@
 - AI 会议纪要（支持音频离线转写，CapsWriter）
 - 模板库 + 模板合并
 - 文档实时预览（HTML 渲染，无需安装 Office）
+- 参考文件上传：对话/演示/文档/表格均可附带 txt、md、csv、Word、Excel、PPT、PDF 等文件，内容自动进入生成上下文
 
 ## 快速开始
 
@@ -57,6 +58,12 @@ OFFICE_CAPSWRITER_PORT=6016
 
 首次转写会启动 CapsWriter 服务端并加载模型（约 1~3 分钟），之后常驻复用。
 服务端是否可用可在 `/api/health` 的 `capswriter` 字段查看。
+
+## 参考文件上传
+
+- 「对话助手」和「AI 演示 / AI 文档 / AI 表格」页都带 📎 上传入口，最多同时 5 个文件。
+- 支持 `.txt .md .csv .json .docx .pptx .xlsx .pdf` 以及常见图片格式；文本类、Office 文档和 PDF 会自动提取文字供 AI 使用。
+- 提取失败或图片类文件会作为“已上传、无文本”的附件保留，不影响生成。
 
 ## 目录结构
 

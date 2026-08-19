@@ -102,6 +102,27 @@ def save_upload(filename: str, data: bytes) -> dict[str, Any]:
     }
 
 
+def extract_bytes_text(filename: str, data: bytes) -> str | None:
+    """从纯文本/PDF 字节流中提取文本（Office 文档走 officecli）。"""
+    ext = Path(filename).suffix.lower()
+    if ext in (".txt", ".md", ".csv", ".json"):
+        return data.decode("utf-8", errors="replace")[:50000]
+    if ext == ".pdf":
+        try:
+            import io
+
+            from pypdf import PdfReader
+
+            reader = PdfReader(io.BytesIO(data))
+            pages = []
+            for page in reader.pages[:60]:
+                pages.append((page.extract_text() or "").strip())
+            return ("\n".join(pages))[:50000] or None
+        except Exception:
+            return None
+    return None
+
+
 def resolve_upload(rel_path: str) -> Path:
     return office.safe_workspace_path(rel_path)
 

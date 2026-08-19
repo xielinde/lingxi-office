@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import config, llm, office
-from .base import finalize, load_prompt
+from .base import append_references, finalize, load_prompt
 
 
 def _cell(col: int, row: int) -> str:
@@ -16,8 +16,9 @@ def _cell(col: int, row: int) -> str:
     return f"{letters}{row}"
 
 
-def generate(prompt: str, **_: Any) -> dict:
+def generate(prompt: str, references: list | None = None, **_: Any) -> dict:
     system = load_prompt("system_sheets.md")
+    prompt = append_references(prompt, references)
     spec = llm.chat_json(system, prompt)
     title = (spec.get("title") or "数据表").strip()
     filename = office.new_artifact_name("sheet", "xlsx", title)
@@ -171,4 +172,3 @@ def generate(prompt: str, **_: Any) -> dict:
         title,
         extra={"sheets": len(sheets)},
     )
-

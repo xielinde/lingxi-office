@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import config, llm, office
-from .base import finalize, load_prompt
+from .base import append_references, finalize, load_prompt
 
 THEMES: dict[str, dict[str, str]] = {
     "深空蓝": {
@@ -256,12 +256,14 @@ def generate(
     prompt: str,
     style: str = "深空蓝",
     page_count: int | None = None,
+    references: list | None = None,
     **_: Any,
 ) -> dict:
     if style not in THEMES:
         style = "深空蓝"
     theme = THEMES[style]
     system = load_prompt("system_slides.md")
+    prompt = append_references(prompt, references)
     user = f"风格：{style}（背景 {theme['bg']}，强调色 {theme['accent']}）\n"
     if page_count:
         user += f"页数要求：{page_count} 页左右\n"
@@ -315,4 +317,3 @@ def generate(
         title,
         extra={"style": style, "slides": len(slides)},
     )
-

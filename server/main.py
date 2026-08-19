@@ -24,6 +24,10 @@ class GenerateRequest(BaseModel):
     transcript: str = Field(default="", description="会议转写文本")
     template: str = Field(default="", description="模板文件名")
     data: dict | str | None = Field(default=None, description="模板合并数据")
+    references: list[dict[str, str | None]] = Field(
+        default_factory=list,
+        description="参考文件列表：[{name, text}]",
+    )
 
 
 class ChatMessage(BaseModel):
@@ -147,17 +151,15 @@ async def api_upload(file: UploadFile = File(...)):
     allow = {
         ".txt", ".md", ".csv", ".docx", ".pptx", ".xlsx", ".json", ".pdf",
         ".m4a", ".mp3", ".wav", ".aac", ".flac", ".ogg", ".amr", ".wma",
-        ".mp4", ".mov", ".mkv", ".avi",
+        ".mp4", ".mov", ".mkv", ".avi", ".png", ".jpg", ".jpeg", ".gif",
+        ".webp", ".bmp",
     }
     if ext not in allow:
         raise HTTPException(415, f"不支持的文件类型：{ext or '无扩展名'}")
     rec = files.save_upload(file.filename or "upload", data)
     text = None
-    if ext in (".txt", ".md", ".csv", ".json"):
-        try:
-            text = data.decode("utf-8", errors="replace")[:30000]
-        except Exception:
-            text = None
+    if ext in (".txt", ".md", ".csv", ".json", ".pdf"):
+        text = files.extract_bytes_text(file.filename or "upload", data)
     elif ext in (".docx", ".pptx", ".xlsx"):
         try:
             text = office.extract_text(files.resolve_upload(rec["path"]), 2000)
@@ -248,8 +250,8 @@ async def api_extract(file: UploadFile = File(...)):
         raise HTTPException(413, "文件过大")
     ext = Path(file.filename or "").suffix.lower()
     rec = files.save_upload(file.filename or "upload", data)
-    if ext in (".txt", ".md", ".csv", ".json"):
-        return {**rec, "text": data.decode("utf-8", errors="replace")[:50000]}
+    if ext in (".txt", ".md", ".csv", ".json", ".pdf"):
+        return {**rec, "text": files.extract_bytes_text(file.filename or "upload", data)}
     if ext in (".docx", ".pptx", ".xlsx"):
         try:
             text = office.extract_text(files.resolve_upload(rec["path"]), 5000)

@@ -81,7 +81,10 @@
             </div>
           </div>
         </div>
+        <div class="attach-chips" id="chatAttachChips" hidden></div>
         <div class="composer">
+          <button class="icon-btn attach" id="chatAttach" title="上传参考文件">📎</button>
+          <input type="file" id="chatAttachInput" multiple hidden accept=".txt,.md,.csv,.json,.docx,.pptx,.xlsx,.pdf,.png,.jpg,.jpeg,.gif,.webp" />
           <textarea id="chatInput" rows="1" placeholder="输入需求，回车发送，Shift+Enter 换行"></textarea>
           <button class="btn primary send" id="chatSend" title="发送">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
@@ -103,6 +106,12 @@
           <span class="field-label">主题需求</span>
           <textarea class="tool-prompt" id="slidesPrompt" placeholder="例如：为一家本地咖啡品牌做 8 页商业计划书，包含市场分析、产品定位、盈利模式、融资计划"></textarea>
         </label>
+        <div class="attach-row">
+          <button class="btn" id="slidesAttach">📎 参考文件</button>
+          <input type="file" id="slidesAttachInput" multiple hidden accept=".txt,.md,.csv,.json,.docx,.pptx,.xlsx,.pdf,.png,.jpg,.jpeg,.gif,.webp" />
+          <span class="attach-hint">txt/md/csv/docx/xlsx/pptx/pdf 等，最多 5 个，内容自动进上下文</span>
+          <div class="attach-chips" id="slidesAttachChips" hidden></div>
+        </div>
         <div class="tool-options">
           <label class="field">
             <span class="field-label">风格</span>
@@ -140,6 +149,12 @@
           <span class="field-label">文档需求</span>
           <textarea class="tool-prompt" id="docPrompt" placeholder="例如：写一份 2026 上半年销售复盘报告，包含业绩概况、渠道分析、问题与对策、下半年计划"></textarea>
         </label>
+        <div class="attach-row">
+          <button class="btn" id="docAttach">📎 参考文件</button>
+          <input type="file" id="docAttachInput" multiple hidden accept=".txt,.md,.csv,.json,.docx,.pptx,.xlsx,.pdf,.png,.jpg,.jpeg,.gif,.webp" />
+          <span class="attach-hint">txt/md/csv/docx/xlsx/pptx/pdf 等，最多 5 个，内容自动进上下文</span>
+          <div class="attach-chips" id="docAttachChips" hidden></div>
+        </div>
         <div class="tool-actions">
           <button class="btn primary" id="docGo">开始生成</button>
         </div>
@@ -160,6 +175,12 @@
           <span class="field-label">表格需求</span>
           <textarea class="tool-prompt" id="sheetPrompt" placeholder="例如：生成一张 2026 年 1-6 月各门店销售明细表，包含销售额、成本、利润，并做一个月度利润柱状图"></textarea>
         </label>
+        <div class="attach-row">
+          <button class="btn" id="sheetAttach">📎 参考文件</button>
+          <input type="file" id="sheetAttachInput" multiple hidden accept=".txt,.md,.csv,.json,.docx,.pptx,.xlsx,.pdf,.png,.jpg,.jpeg,.gif,.webp" />
+          <span class="attach-hint">txt/md/csv/docx/xlsx/pptx/pdf 等，最多 5 个，内容自动进上下文</span>
+          <div class="attach-chips" id="sheetAttachChips" hidden></div>
+        </div>
         <div class="tool-actions">
           <button class="btn primary" id="sheetGo">开始生成</button>
         </div>

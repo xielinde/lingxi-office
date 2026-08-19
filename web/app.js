@@ -6,6 +6,8 @@ const state = {
   config: null,
   chatBusy: false,
   previewArtifact: null,
+  attachments: { chat: [], slides: [], doc: [], sheet: [] },
+  attachMgrs: {},
 };
 
 const KIND_LABEL = { slides: "PPT", doc: "Word", sheet: "Excel", meeting: "纪要", merge: "合并" };
@@ -49,6 +51,59 @@ function fmtSize(n) {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function initAttach(buttonId, inputId, chipsId, key) {
+  const list = state.attachments[key];
+  const btn = $(buttonId), input = $(inputId), chips = $(chipsId);
+
+  function render() {
+    chips.innerHTML = "";
+    chips.hidden = list.length === 0;
+    list.forEach((a, i) => {
+      const chip = document.createElement("span");
+      chip.className = "attach-chip " + (a.failed ? "err" : a.uploading ? "" : "ok");
+      const status = a.failed ? "失败" : a.uploading ? "上传中…" : (a.text ? "已提取" : "已上传");
+      const name = a.name.length > 18 ? a.name.slice(0, 16) + "…" : a.name;
+      chip.innerHTML = `<span title="${esc(a.name)}">${esc(name)}</span><span class="status">${status}</span><button class="remove" data-i="${i}">✕</button>`;
+      chip.querySelector(".remove").addEventListener("click", () => {
+        list.splice(i, 1);
+        render();
+      });
+      chips.appendChild(chip);
+    });
+  }
+
+  btn.addEventListener("click", () => input.click());
+  input.addEventListener("change", async () => {
+    const files = Array.from(input.files || []);
+    input.value = "";
+    for (const f of files) {
+      if (list.length >= 5) {
+        toast("最多同时 5 个附件", true);
+        break;
+      }
+      const item = { name: f.name, size: f.size, uploading: true, text: null, failed: false, error: "" };
+      list.push(item);
+      render();
+      try {
+        const fd = new FormData();
+        fd.append("file", f);
+        const rec = await api("/api/upload", { method: "POST", body: fd });
+        item.text = rec.text || null;
+        item.size = rec.size;
+      } catch (e) {
+        item.failed = true;
+        item.error = e.message;
+      } finally {
+        item.uploading = false;
+        render();
+      }
+    }
+  });
+
+  render();
+  return { list, clear: () => { list.length = 0; render(); } };
 }
 
 /* ============ 视图切换 ============ */
@@ -145,10 +200,11 @@ function appendArtifact(container, a) {
 }
 
 /* ============ 聊天 ============ */
-function addMsg(role, text, artifact = null) {
+function addMsg(role, text, artifact = null, dataContent = null) {
   const wrap = $("chatMessages");
   const el = document.createElement("div");
   el.className = `msg ${role}`;
+  if (dataContent) el.dataset.content = dataContent;
   el.innerHTML = `
     <div class="msg-avatar">${role === "user" ? "我" : ""}</div>
     <div class="msg-bubble">${esc(text)}</div>`;
@@ -167,10 +223,40 @@ async function chatSend() {
   if (state.chatBusy) return;
   const input = $("chatInput");
   const text = input.value.trim();
-  if (!text) return;
+  const attachments = state.attachments.chat;
+  if (!text && attachments.length === 0) return;
+  let content = text;
+  let used = 0;
+  for (const a of attachments) {
+    if (a.failed) {
+      content += `\n\n【附件：${a.name}】（上传失败：${a.error || "未知错误"}）`;
+      continue;
+    }
+    const excerpt = (a.text || "").slice(0, 15000);
+    if (!excerpt) {
+      content += `\n\n【附件：${a.name}】（未提取到文本，仅作参考）`;
+      continue;
+    }
+    content += `\n\n【附件：${a.name}】\n${excerpt}`;
+    used += excerpt.length;
+    if (used >= 50000) {
+      content += "\n\n（附件内容过长，已截断）";
+      break;
+    }
+  }
   input.value = "";
   input.style.height = "auto";
-  addMsg("user", text);
+  const userEl = addMsg("user", text || "（已附带参考文件）", null, content);
+  if (attachments.length) {
+    const chipWrap = document.createElement("div");
+    for (const a of attachments) {
+      const s = document.createElement("span");
+      s.className = "msg-file";
+      s.textContent = `${a.failed ? "⚠" : "📎"} ${a.name}`;
+      chipWrap.appendChild(s);
+    }
+    userEl.querySelector(".msg-bubble").appendChild(chipWrap);
+  }
   const thinking = addMsg("assistant", "正在思考…");
   thinking.querySelector(".msg-bubble").classList.add("thinking");
   state.chatBusy = true;
@@ -183,10 +269,10 @@ async function chatSend() {
       const bubble = m.querySelector(".msg-bubble");
       const textNode = bubble.cloneNode(true);
       textNode.querySelectorAll(".artifact-card").forEach((n) => n.remove());
-      const content = textNode.textContent.trim();
+      const content = (m.dataset.content || textNode.textContent).trim();
       if (content) history.push({ role, content });
     });
-    history.push({ role: "user", content: text });
+    history.push({ role: "user", content });
 
     const resp = await fetch("/api/chat", {
       method: "POST",
@@ -238,6 +324,7 @@ async function chatSend() {
       thinking.querySelector(".msg-bubble").appendChild(holder);
       state.files.unshift(artifact);
     }
+    state.attachMgrs.chat.clear();
   } catch (e) {
     thinking.querySelector(".msg-bubble").textContent = "⚠ " + e.message;
     thinking.querySelector(".msg-bubble").classList.add("thinking");
@@ -270,13 +357,19 @@ $("chatInput").addEventListener("input", (e) => {
 });
 
 /* ============ 工具生成 ============ */
-function bindTool(viewId, tool, promptId, resultId, extra) {
+function bindTool(viewId, tool, promptId, resultId, extra, attachKey = null) {
   const go = $(`${viewId}Go`);
   go.addEventListener("click", async () => {
     const prompt = $(promptId).value.trim();
     if (!prompt) return toast("请先填写需求", true);
     const params = { prompt };
     if (extra) extra(params);
+    if (attachKey) {
+      params.references = state.attachments[attachKey].map((a) => ({
+        name: a.name,
+        text: a.failed ? null : (a.text || null),
+      }));
+    }
     setLoading(true, "AI 正在规划内容并生成文档…");
     try {
       const artifact = await api(`/api/generate/${tool}`, {
@@ -289,6 +382,7 @@ function bindTool(viewId, tool, promptId, resultId, extra) {
       state.files.unshift(artifact);
       openPreview(artifact);
       toast("生成完成");
+      if (attachKey) state.attachMgrs[attachKey].clear();
     } catch (e) {
       toast(e.message, true);
     } finally {
@@ -301,9 +395,14 @@ bindTool("slides", "slides", "slidesPrompt", "slidesResult", (p) => {
   p.style = $("slidesStyle").value;
   const n = parseInt($("slidesPages").value, 10);
   if (n >= 3 && n <= 30) p.page_count = n;
-});
-bindTool("doc", "doc", "docPrompt", "docResult");
-bindTool("sheet", "sheet", "sheetPrompt", "sheetResult");
+}, "slides");
+bindTool("doc", "doc", "docPrompt", "docResult", null, "doc");
+bindTool("sheet", "sheet", "sheetPrompt", "sheetResult", null, "sheet");
+
+state.attachMgrs.chat = initAttach("chatAttach", "chatAttachInput", "chatAttachChips", "chat");
+state.attachMgrs.slides = initAttach("slidesAttach", "slidesAttachInput", "slidesAttachChips", "slides");
+state.attachMgrs.doc = initAttach("docAttach", "docAttachInput", "docAttachChips", "doc");
+state.attachMgrs.sheet = initAttach("sheetAttach", "sheetAttachInput", "sheetAttachChips", "sheet");
 
 /* ============ 会议纪要 ============ */
 const uploadZone = $("meetingUpload");
