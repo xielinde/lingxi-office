@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$BinDir = (Join-Path (Split-Path -Parent $PSScriptRoot) "bin\officecli"),
     [switch]$Force
 )

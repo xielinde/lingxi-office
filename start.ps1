@@ -1,4 +1,4 @@
-param([switch]$Background)
+﻿param([switch]$Background)
 
 # 灵犀办公 · 一键启动（加 -Background 后台启动，日志写 server.out.log / server.err.log）
 $ErrorActionPreference = "Stop"
