@@ -1,0 +1,27 @@
+灵犀办公 · 独立版
+====================================
+
+【怎么用】
+1. 双击「灵犀办公.exe」
+2. 首次运行会自动生成 .env，并自动打开 http://127.0.0.1:30143
+3. 第一次使用前，用记事本打开同目录 .env，把 OFFICE_LLM_API_KEY 填成你自己的
+   LLM Key（默认 Agnes，可换 Moonshot / DeepSeek / OpenCode Zen），保存后重启应用
+4. 关闭应用窗口即停止服务
+
+【环境要求】
+- Windows 10/11 x64，无需安装 Python、无需安装 Office
+- AI 生成需要联网；文档渲染、模板合并本地完成
+
+【已内置】
+- Python 运行环境（打包在 _internal）
+- OfficeCLI v1.0.143（bin\officecli\officecli.exe）
+- 5 套模板、前端界面、后端服务
+
+【可选：音频转会议纪要】
+- 依赖 CapsWriter-Offline（模型较大，未随包内置）
+- 安装后在 .env 写 OFFICE_CAPSWRITER_DIR=D:\你的目录\CapsWriter-Offline-Windows-64bit
+- 不装不影响 PPT / Word / Excel / 文本会议纪要
+
+【升级】
+- 替换同目录 server、web、templates 即可（保留 .env 与 workspace）
+- OfficeCLI 更新：直接覆盖 bin\officecli\officecli.exe

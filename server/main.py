@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware
 from pydantic import BaseModel, Field
 
 from . import config, files, llm, office, transcribe
@@ -15,6 +16,15 @@ from .generators import run_tool
 from .generators.base import load_prompt
 
 app = FastAPI(title="灵犀办公", version="1.0.0")
+
+
+@app.middleware("http")
+async def no_cache_web(request, call_next):
+    """前端静态资源禁用缓存，避免改版后用户看到旧界面。"""
+    response = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
 
 
 class GenerateRequest(BaseModel):

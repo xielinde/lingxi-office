@@ -8,5 +8,8 @@ workspace/*
 !workspace/.gitkeep
 server/prompts/*.generated.md
 *.log
+dist/
+build/
+*.spec
 .DS_Store
 Thumbs.db

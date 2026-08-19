@@ -149,7 +149,7 @@ def list_templates() -> list[dict[str, Any]]:
                 "name": f.stem,
                 "filename": f.name,
                 "kind": kind,
-                "path": str(f.relative_to(config.WORKSPACE_DIR.parent)),
+                "path": str(f.relative_to(config.TEMPLATE_DIR)),
                 "size": f.stat().st_size,
                 "description": desc,
             }

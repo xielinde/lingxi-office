@@ -1,11 +1,16 @@
 """灵犀办公全局配置。"""
 
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+if os.getenv("OFFICE_BASE"):
+    BASE_DIR = Path(os.environ["OFFICE_BASE"]).resolve()
+else:
+    BASE_DIR = Path(__file__).resolve().parent.parent
+RESOURCE_DIR = Path(getattr(sys, "_MEIPASS", BASE_DIR))
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -29,9 +34,9 @@ ARTIFACT_DIR = WORKSPACE_DIR / "artifacts"
 PREVIEW_DIR = WORKSPACE_DIR / "previews"
 INDEX_FILE = WORKSPACE_DIR / "index.json"
 
-TEMPLATE_DIR = Path(_env("OFFICE_TEMPLATES", str(BASE_DIR / "templates")))
-WEB_DIR = Path(_env("OFFICE_WEB", str(BASE_DIR / "web")))
-PROMPT_DIR = Path(_env("OFFICE_PROMPTS", str(BASE_DIR / "server" / "prompts")))
+TEMPLATE_DIR = Path(_env("OFFICE_TEMPLATES", str(RESOURCE_DIR / "templates")))
+WEB_DIR = Path(_env("OFFICE_WEB", str(RESOURCE_DIR / "web")))
+PROMPT_DIR = Path(_env("OFFICE_PROMPTS", str(RESOURCE_DIR / "server" / "prompts")))
 
 MAX_UPLOAD_MB = int(_env("OFFICE_MAX_UPLOAD_MB", "100"))
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
